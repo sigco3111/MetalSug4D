@@ -1,0 +1,6 @@
+{
+ "name": "metal-sug-4d",
+ "private": true,
+ "type": "module",
+ "devDependencies": { "three": "0.180.0", "esbuild": "0.28.2", "playwright-core": "1.56.1" }
+}

@@ -1,0 +1,11 @@
+# Olive arcade prop. Oversized bands make the spinning silhouette legible.
+shell = revolve([(0,-.068),(.03,-.066),(.047,-.05),(.055,-.02),(.054,.015),(.042,.044),(.026,.055),(0,.055)],segs=20) | mat(color=(.12,.155,.048),metallic=.28,roughness=.53)
+ribs = tube([(.028,0,-.063),(.047,0,-.048),(.055,0,-.02),(.054,0,.014),(.041,0,.042)],r=.003,segs=5) | radial(12) | mat(color=(.048,.054,.014))
+base = torus(.052,.003,at=(0,0,-.03),segs=20,rings=6) | mat(color=(.055,.061,.023))
+band = revolve([(.05,.002),(.056,.002),(.056,.013),(.05,.013),(.05,.002)],segs=20) | mat(color=(.95,.53,.068),metallic=.39)
+top = cyl(.026,.026,at=(0,0,.063),segs=14) | mat(color=(.175,.163,.103),metallic=.57)
+cap = box(.062,.027,.019,at=(0,0,.079)) | bevel(all,.003) | mat("steel")
+bar = tube([(.021,0,.082),(.063,0,.04),(.071,0,-.021)],r=.007,segs=6) | mat("steel")
+ring = torus(.023,.0035,rot=(90,0,0),at=(-.046,0,.072),segs=20,rings=6) | mat("brass")
+camera((.19,-.44,.18),(0,0,.012),fov=30)
+
