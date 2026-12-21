@@ -17,7 +17,7 @@ export function hud(canvas,rig,v,photo){
  let s=1,w=0,h=0,notice=null,targets=[];
  const rect=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b);};
  function text(t,x,y,size,color=white,align='left',stroke=3){
-   g.font=(/[가-힣]/.test(t)?'bold '+size+'px "Malgun Gothic", sans-serif':size+'px Impact, "Arial Narrow", Arial, sans-serif');
+   g.font=size+'px Impact, "Arial Narrow", Arial, sans-serif';
    g.textAlign=align;g.textBaseline='top';g.lineJoin='round';
    if(stroke){g.lineWidth=stroke;g.strokeStyle='#10100fd9';g.strokeText(t,x,y);}
    g.fillStyle=color;g.fillText(t,x,y);
@@ -137,7 +137,7 @@ export function hud(canvas,rig,v,photo){
    if(v.mode===8)return;
    if(pov(v.mode)){
      target(w/2,h/2,21+u.fire*7,'#ffebad');
-     if(!v.touch&&!document.pointerLockElement)text('클릭으로 시점 고정   ·   Esc 해제',w/2,h-115,16,white,'center');
+     if(!v.touch&&!document.pointerLockElement)text('CLICK TO LOCK MOUSE   ·   ESC TO RELEASE',w/2,h-115,16,white,'center');
    }else if(!b.started&&side(v.mode)){
      const p=project(u,u.height+.43);
      letters(g,'1P',p.x,p.y-25,2.46,1,'center');
@@ -156,7 +156,7 @@ export function hud(canvas,rig,v,photo){
    if(w>1090){
      text('BUNKERS   '+(4-b.fortsRemaining)+' / 4',w-32,Math.max(86,(innerHeight*.027+38)/s),20,gold,'right',4);
      if(v.touch)return;
-     if(!b.started)text(side(v.mode)?'A D 이동   W 점프   LMB 사격   RMB 수류탄   E 탑승':'WASD 이동    LMB 사격    RMB 수류탄',w-32,h-46,14.5,white,'right',4);
+     if(!b.started)text(side(v.mode)?'A/D MOVE   W JUMP   LMB FIRE   RMB GRENADE   E BOARD':'WASD MOVE    LMB FIRE    RMB GRENADE',w-32,h-46,14.5,white,'right',4);
      else text('POW  '+pad(b.rescued)+'    /    04',w-32,h-53,21,white,'right');
    }
  }
@@ -329,7 +329,7 @@ export function hud(canvas,rig,v,photo){
    label('SCORE',22,15,23,gold); label(pad(b.score,7),90,15,23);
    line(g,[[22,46],[289,46]],'#d2b76b80');
    label('MISSION 01   /   OUTPOST ASSAULT',22,56,22,gold);
-   label('반군 벙커 파괴',22,86,16);label((4-b.fortsRemaining)+' / 4',143,84,18,lime);
+   label('BUNKERS',22,86,16);label((4-b.fortsRemaining)+' / 4',143,84,18,lime);
    for(let j=0;j<4;j++){
      rect(190+j*18,89,14,9,'#0d1210');
      rect(191+j*18,90,12,7,j<4-b.fortsRemaining?'#a4dd65':'#975340');
@@ -363,10 +363,10 @@ export function hud(canvas,rig,v,photo){
      label(main.kind==='slug'?'SV-001  /  HEAVY CAVALRY':main.kind==='hero'?'01  /  SQUAD LEADER':'02  /  INFANTRY',tx,sy+2,21,gold);
      label('HP',tx,sy+31,17);
      label(main.hp+' / '+main.maxHp,tx+31,sy+30,18,lime);
-     label('선택 '+sel.length,tx+126,sy+32,14);
+     label('SELECTED '+sel.length,tx+126,sy+32,14);
    }else{
-     label('유닛을 선택하세요',ax+10,sy+7,19,gold);
-     label('클릭 또는 드래그',ax+10,sy+37,16,white);
+     label('SELECT UNITS',ax+10,sy+7,19,gold);
+     label(v.touch?'Tap or drag':'Click or drag',ax+10,sy+37,16,white);
    }
    const bx=right-277;
    const card=Math.min(44,(bx-tx-8)/Math.max(1,friends.length));
@@ -382,12 +382,12 @@ export function hud(canvas,rig,v,photo){
      line(g,[[infoX-20,sy+5],[infoX-20,sy+95]],'#6e7363',1.5);
      const health=friends.reduce((sum,u)=>sum+u.hp,0);
      const total=friends.reduce((sum,u)=>sum+u.maxHp,0);
-     const action=sel.some(u=>u.order?.targetId)?'집중 공격':sel.some(u=>u.order)?'이동 중':'현 위치 방어';
+     const action=sel.some(u=>u.order?.targetId)?'FOCUS FIRE':sel.some(u=>u.order)?'MOVING':'HOLDING';
      label('SQUAD STATUS',infoX,sy+3,18,gold);
      label('POW   '+b.rescued+' / 4',infoX+free,sy+3,18,white,'right');
      bar(infoX,sy+34,free,health/Math.max(1,total));
      label('TOTAL HP   '+health+' / '+total,infoX,sy+53,17,lime);
-     label(sel.length?action:'선택 대기',infoX,sy+78,14,'#e3dbc3');
+     label(sel.length?action:'NO SELECTION',infoX,sy+78,14,'#e3dbc3');
    }
    function icon(id,x,y,scale=1){
      g.save();g.translate(x,y);g.scale(scale,scale);g.lineJoin='round';g.lineCap='round';
@@ -436,18 +436,18 @@ export function hud(canvas,rig,v,photo){
      g.restore();
      targets.push([x,y,width,height,id]);
    }
-   for(const [i,id,name,key] of [[0,'select','전체 선택','Q'],[1,'stop','정지','X'],[2,'center','부대 보기','']]){
+   for(const [i,id,name,key] of [[0,'select','SELECT ALL','Q'],[1,'stop','STOP','X'],[2,'center','CENTER','']]){
      button(id,bx+i*85,sy,80,71,name,key);
    }
-   label(v.touch?'탭하여 이동 또는 공격':'우클릭으로 이동 또는 공격',bx+123,sy+80,14,'#d8d5ba','center');
+   label(v.touch?'Tap to move or attack':'Right click to move or attack',bx+123,sy+80,14,'#d8d5ba','center');
    const rx=w-355;
-   label('RESOURCES',rx+4,h-131,19,gold);label(b.resources.toLocaleString(),rx+97,h-132,21);
+   label('RESOURCES',rx+4,h-131,19,gold);label(b.resources.toLocaleString('en-US'),rx+97,h-132,21);
    line(g,[[rx+165,h-131],[rx+165,h-108]],'#8c8f7b',1);
    label('SUPPLY',rx+181,h-131,19,gold);label(b.supply+' / '+b.maxSupply,rx+247,h-132,21);
    line(g,[[rx+4,h-103],[w-33,h-103]],'#858576',1);
    for(let i=0;i<b.maxSupply;i++)rect(rx+5+i*26,h-96,23,5,i<b.supply?'#beb17d':'#46493f');
-   button('ally',rx,h-82,155,65,'보병 증원',100,b.resources>=100&&b.supply<b.maxSupply);
-   button('slug',rx+162,h-82,161,65,'전차 증원',300,b.resources>=300&&b.supply+3<=b.maxSupply);
+   button('ally',rx,h-82,155,65,'INFANTRY',100,b.resources>=100&&b.supply<b.maxSupply);
+   button('slug',rx+162,h-82,161,65,'TANK',300,b.resources>=300&&b.supply+3<=b.maxSupply);
    // Unused metal between controls must not start a selection drag.
    targets.push([0,panelY,w,135,'panel'],[0,mapY-8,mapW+26,mapH+18,'panel'],[right+18,h-160,370,160,'panel']);
    g.restore();

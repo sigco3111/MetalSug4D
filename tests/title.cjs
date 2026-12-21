@@ -1,0 +1,53 @@
+const path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require(require.resolve('playwright-core',{paths:[process.cwd(),path.resolve('../Yeouido')]}));
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-gpu','--ignore-gpu-blocklist']});
+ try{
+   const p=await browser.newPage({viewport:{width:1920,height:1080},offline:true});
+   const errors=[];
+   p.on('pageerror',e=>errors.push(e.message));
+   p.on('requestfailed',r=>errors.push(r.url()));
+   const url=require('node:url').pathToFileURL(path.resolve('MetalSug4D.html')).href;
+   const state=()=>p.evaluate(()=>missionReport());
+   const ready=()=>p.waitForSelector('[data-ready=true]');
+   const key=k=>p.keyboard.press(k);
+   const focus=()=>p.evaluate(()=>document.activeElement.id);
+   const capture=name=>p.screenshot({path:'build/title-'+name+'.jpg',quality:94});
+   await p.goto(url);await ready();
+   assert.equal(await focus(),'deploy');
+   assert.equal(await p.locator('html').getAttribute('lang'),'en');
+   assert.equal(await p.locator('#deploy').innerText(),'START GAME');
+   await capture('main');
+   await key('Digit5');await key('KeyG');await key('KeyJ');
+   const s=await state();
+   assert.deepEqual([s.time,s.title,s.started,s.bombs,s.mode],[0,true,false,5,1]);
+   await key('ArrowRight');await key('Enter');
+   assert.equal(await p.locator('#title').innerText(),'CONTROLS');
+   await capture('help');
+   await key('Escape');assert.equal(await focus(),'manual');
+   await key('ArrowRight');await key('Enter');
+   assert.equal(await p.locator('#title').innerText(),'AUDIO');
+   await key('Tab');await key('ArrowLeft');
+   assert.equal(await p.locator('[name=music]').inputValue(),'91');
+   await key('Escape');await key('ArrowRight');assert.equal(await focus(),'deploy');
+   await key('Enter');await p.waitForFunction(()=>missionReport().time>.5);
+   await p.keyboard.down('d');await p.keyboard.down('j');
+   await p.waitForFunction(()=>missionReport().score>=1000);
+   await p.keyboard.up('d');await p.keyboard.up('j');await key('p');
+   const before=await state();
+   await p.locator('#home').click();await capture('return');
+   assert.equal(await p.locator('#deploy').innerText(),'CONTINUE');
+   assert.equal(Number(await p.locator('#best').innerText()),before.score);
+   assert.equal((await state()).time,before.time);
+   await p.locator('#deploy').click();
+   await p.waitForFunction(t=>missionReport().time>t,before.time);
+   assert.deepEqual((await state()).position,before.position);
+   await p.reload();await ready();
+   assert.ok(Number(await p.locator('#best').innerText())>=before.score);
+   await p.goto(url+'#4');await p.reload();await ready();
+   assert.equal((await state()).title,false);await key('p');await p.locator('#home').click();
+   assert.equal(await p.locator('#badge').getAttribute('data-painted'),'true');
+   assert.deepEqual(errors,[]);
+   console.log('PASS start, keyboard menu, help, sound, return, continue, best score, direct entry');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -7,7 +7,7 @@ const {chromium}=require(require.resolve('playwright-core',{paths:[process.cwd()
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  p.on('requestfailed',r=>errors.push(r.url()));
- await p.goto(require('node:url').pathToFileURL(path.resolve('MetalSug4D.html')).href);
+ await p.goto(require('node:url').pathToFileURL(path.resolve('MetalSug4D.html')).href+'#1');
  await p.waitForSelector('[data-ready=true]');
  const state=()=>p.evaluate(()=>missionReport());
  const wait=async dt=>p.waitForFunction(t=>missionReport().time>=t,(await state()).time+dt,{timeout:5000});

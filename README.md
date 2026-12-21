@@ -4,6 +4,14 @@
 
 <img src="media/preview.gif" width="800" height="450" alt="Eight views of the outpost assault in 20 seconds">
 
+**English edition** · Choose **START GAME** to deploy. Open **CONTROLS** for the current view or **AUDIO** to adjust the music, effects and vehicles. Press **P**, then **Return to title**, to pause a mission. **CONTINUE** resumes it in the same tab. Reloading starts a new run. The game saves your high score and volume settings in your browser.
+
+[View the new title screen](media/title.jpg)
+
+## 영문판 업데이트
+
+타이틀 일러스트에서 주인공이 두 손으로 총을 잡는 자세를 다듬고, 세로 화면에서도 양손이 보이도록 구도를 조정했습니다. 게임 메뉴, 전투 표시, 터치 버튼과 결과 화면을 영어로 통일했습니다. **START GAME**으로 시작하고 **CONTROLS**에서 조작법을 확인하세요. 전투 중 **P**를 누르고 **Return to title**을 선택하면 같은 탭에서 **CONTINUE**로 이어 할 수 있습니다. 새로고침하면 작전이 초기화되고 최고 점수와 음량 설정은 브라우저에 남습니다.
+
 ## 강변 전초기지
 
 강을 건너는 보급로가 끊겼습니다. 전차와 함께 폐허가 된 시가지를 돌파하고, 포로 네 명을 구출하며 강변의 벙커 네 곳을 파괴하세요. 전차에서 내려 직접 싸우거나 부대 전체를 지휘할 수 있습니다.
@@ -28,13 +36,13 @@ Play in landscape. Move with the left stick and hold fire on the right to shoot 
 
 ## Development and controls
 
-Eight cameras share one live battle. Switch views mid-throw and the grenade keeps its trajectory. Infantry sprites animate in pixel mode, while the 3D views use Blender assemblies and a grenade built in Bob. Three.js renders the battlefield. C++ and Rust modules compiled to WebAssembly handle smoke, ballistics and camera motion. Web Audio synthesizes the score and effects.
+The new title illustration shows the soldier supporting his weapon with both hands, including on portrait screens. The menus, HUD, touch controls and mission results are now in English. Eight cameras share one live battle. Switch views mid-throw and the grenade keeps its trajectory. Infantry sprites animate in pixel mode, while the 3D views use Blender assemblies and a grenade built in Bob. Three.js renders the battlefield. C++ and Rust modules compiled to WebAssembly handle smoke, ballistics and camera motion. Web Audio synthesizes the score and effects.
 
 Press 1–8 to switch modes or Tab to change the rendering style. Move with WASD, jump with Space and board or leave a tank with E. Hold left click for unlimited fire. Right click throws a grenade. G packs refill your supply to five, green crosses restore full health and rescued prisoners drop H machine guns. In mode 8, drag to select troops and right click to move or attack. Press F1 for help.
 
 ## Gameplay · 1920 × 1080
 
-| Side scroll | Advance |
+| First contact | Under fire |
 |---|---|
 | ![Arcade](media/01.jpg) | ![Assault](media/02.jpg) |
 | ![Pixel overhead](media/03.jpg) | ![Pixel first person](media/04.jpg) |
@@ -50,6 +58,7 @@ Open docs/index.html directly in Chrome. To rebuild with the bundled WebAssembly
     npm install
     ./build.ps1 -JsOnly
     node tests/battle.mjs
+    node tests/title.cjs
     node tests/medkit.cjs
     node tests/mobile.cjs
     Copy-Item MetalSug4D.html docs/index.html

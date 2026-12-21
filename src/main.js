@@ -1,3 +1,4 @@
+import {drawBadge} from './badge.js';
 import * as T from 'three';
 import {createBattle,RELEASE,THROW_TIME} from './battle.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -13,8 +14,26 @@ import {infantryCel} from './cels.js';
 import {actorFinish} from './surface.js';
 import {unpackFoundry} from './foundry.js';
 
+const directMode=/^#[1-8]$/.test(location.hash)||location.hash==='#profile';
+if(directMode){
+  document.body.classList.remove('onTitle');
+  document.getElementById('front').hidden=true;
+}else prepareTitle();
+function prepareTitle(){
+  const badge=document.getElementById('badge');
+  if(badge.dataset.painted)return;
+  drawBadge(badge);
+  badge.dataset.painted='true';
+  const sparks=document.getElementById('embers');
+  for(let i=0;i<40;i++){
+    const el=document.createElement('i');
+    el.style.cssText='left:'+Math.random()*98+'%;animation-delay:-'+Math.random()*9+'s;animation-duration:'+(4+Math.random()*6)+'s';
+    sparks.append(el);
+  }
+}
 Promise.all([unpackFoundry(),new GLTFLoader().parseAsync(prop.buffer,'')]).then(([,asset])=>start(asset.scene)).catch(error=>{
-  document.getElementById('boot').textContent='실행 오류 — '+error.message;
+  document.getElementById('boot').classList.add('failed');
+  document.getElementById('boot').textContent='Game error — '+error.message;
   console.error(error);
 });
 function start(grenade){
@@ -28,7 +47,7 @@ scene.add(heldGrenade);
 const makeModel=createModels(T),gun=makeModel('gun'),audio=soundEngine();
 const surf=actorFinish();
 surf.apply(gun);camera.add(gun);
-const view={mode:1,pixel:true,yaw:0,pitch:-.048,muted:false,paused:false,drag:null,mark:null,selected:new Set(),cursor:{x:0,y:0,inside:false}};
+const view={title:!directMode,mode:1,pixel:true,yaw:0,pitch:-.048,muted:false,paused:false,drag:null,mark:null,selected:new Set(),cursor:{x:0,y:0,inside:false}};
 const overlay=hud($('overlay'),rig,view,kind=>display.unitPhoto(makeModel(kind)));
 let b=createBattle(core),lastTime=0,style=1,styleFrom=1,styleTime=1,mouse=false,once={},keys=new Set(),pending=false;
 const actors=new Map();
@@ -119,10 +138,10 @@ function sync(dt){
   return inHand ? heldGrenade.position : null;
 }
 const modes=[
- ['SIDE','아케이드 횡스크롤'],['TOP','탑뷰 종스크롤'],['FPS','레트로 1인칭'],['FPS','3D 1인칭'],
- ['TPS','어깨너머 3인칭'],['HIGH','하이앵글 종스크롤'],['SIDE','2.5D 횡스크롤'],['RTS','실시간 전략']
+ ['SIDE','Arcade side-scroller'],['TOP','Top-down shooter'],['FPS','Retro first-person'],['FPS','3D first-person'],
+ ['TPS','Over-the-shoulder'],['HIGH','High-angle shooter'],['SIDE','2.5D side-scroller'],['RTS','Real-time strategy']
 ];
-$('bar').innerHTML=modes.map(([label,name],i)=>'<button data-mode="'+(i+1)+'" title="'+(i+1)+' · '+name+'" aria-label="'+name+'"><span class="number">'+(i+1)+'</span><span class="label"><small>'+(i<3?'2D':'3D')+'</small>'+label+'</span></button>').join('')+'<button id="style" title="시점 유지 · 그래픽 전환 (Tab)"><kbd>TAB</kbd><span></span></button>';
+$('bar').innerHTML=modes.map(([label,name],i)=>'<button data-mode="'+(i+1)+'" title="'+(i+1)+' · '+name+'" aria-label="'+name+'"><span class="number">'+(i+1)+'</span><span class="label"><small>'+(i<3?'2D':'3D')+'</small>'+label+'</span></button>').join('')+'<button id="style" title="Switch graphics style (Tab)"><kbd>TAB</kbd><span></span></button>';
 function bar(){
   for(const el of document.querySelectorAll('[data-mode]')){
     const active=Number(el.dataset.mode)===view.mode;
@@ -145,7 +164,7 @@ function touchControls(){
   const state={x:0,y:0,reset,held,update(hero){
     if(!view.touch)return;
     if(count.textContent!==String(hero.bombs))count.textContent=hero.bombs;
-    const label=hero.mounted?'하차':'탑승';
+    const label=hero.mounted?'EXIT':'BOARD';
     if(mount.textContent!==label)mount.textContent=label;
   }};
   function steer(e){
@@ -210,25 +229,74 @@ bar();
 function clearInputs(){
   pad.reset();keys.clear();mouse=pending=false;once={};view.drag=null;view.cursor.inside=false;
 }
+let best=0, lastButton=null;
+try{best=Number(localStorage.getItem('outpost.best'))||0;}catch{}
+function saveScore(){
+  if(b.score<=best)return;
+  best=b.score;
+  try{localStorage.setItem('outpost.best',String(best));}catch{}
+}
+function openTitle(){
+  prepareTitle();
+  if(b.status!=='playing')resetBattle();
+  clearInputs();release();audio.pause(true);
+  view.title=true;view.paused=false;
+  $('modal').hidden=true;
+  $('controls').inert=$('front').inert=false;
+  $('bar').inert=$('pad').inert=true;
+  document.body.classList.add('onTitle');
+  $('front').hidden=false;$('front').classList.remove('out');
+  $('deploy').disabled=false;
+  $('deploy').querySelector('span').textContent=b.started?'CONTINUE':'START GAME';
+  $('best').textContent=String(best).padStart(7,'0');
+  $('deploy').focus({preventScroll:true});
+}
+function deploy(){
+  if(!view.title||view.paused)return;
+  clearInputs();view.title=false;
+  $('front').inert=true;
+  $('bar').inert=$('pad').inert=false;
+  document.body.classList.remove('onTitle');
+  $('front').classList.add('out');
+  setTimeout(()=>{if(!view.title)$('front').hidden=true;},380);
+  lastTime=performance.now();
+  audio.pause(false);audio.unlock();audio.switchMode();
+}
+$('deploy').onclick=deploy;
+$('home').onclick=openTitle;
+$('manual').onclick=()=>setPaused(true,true);
+$('settings').onclick=()=>setPaused(true);
+window.addEventListener('pagehide',saveScore);
 function setPaused(on,help=false){
-  clearInputs();view.paused=on;audio.pause(on);
+  clearInputs();view.paused=on;audio.pause(on||view.title);
   $('modal').hidden=!on;
+  $('controls').inert=on;
+  $('bar').inert=$('pad').inert=on||view.title;
+  $('front').inert=on||!view.title;
   if(!on)return;
-  release();
+  release();saveScore();
   const end=b.status!=='playing';
   $('title').textContent=end?(b.status==='won'?'MISSION COMPLETE':'GAME OVER'):(help?'FIELD MANUAL':'PAUSED');
   const row=(a,c)=>'<div><b>'+a+'</b><span>'+c+'</span></div>';
-  const tip=view.touch?(view.mode===8?row('터치 / 드래그','아군 선택 · 지면이나 적을 탭해 명령'):
-    row('왼쪽 스틱','이동')+row('사격 길게 누르기','자동 조준 연사')+row('수류탄 / 점프','한 번씩 탭')+row('탑승 / 하차','아군 전차 근처에서 탭')+(pov(view.mode)?row('화면 드래그','시점 회전'):'')):side(view.mode)?row('A / D','좌우 이동')+row('W / Space','점프'):
-    view.mode===8?row('WASD / 화면 가장자리','카메라 이동')+row('클릭 / 드래그','선택 · Shift로 추가 선택')+row('오른쪽 클릭','이동 또는 적 공격')+row('Q / X','전체 선택 / 정지')+row('미니맵 클릭','해당 위치 보기'):
-    row('WASD','이동')+row(pov(view.mode)?'클릭 / Esc':'마우스',pov(view.mode)?'마우스 시점 고정 / 해제':'커서 방향 조준');
-  $('info').innerHTML=end?row('SCORE',b.score.toLocaleString())+row('구조한 포로',b.rescued+' / 4')+row('파괴한 벙커',(4-b.fortsRemaining)+' / 4'):
-    '<p>벙커 4곳을 파괴하세요. 포로를 구출하면 H 중기관총을 얻습니다. 초록 십자가 구급상자는 체력을 100% 회복합니다.</p>'+
-    row(view.touch?'하단 번호 / 화풍':'1 – 8 / Tab','시점 전환 / 그래픽 전환')+tip+
-    (view.mode===8||view.touch?'':row('왼쪽 클릭 / J','조준 사격 / 자동 조준 사격 · 무제한')+row('오른쪽 클릭 · K · G','수류탄 투척 · G 보급품으로 5개 충전')+row('E','근처 아군 전차 탑승 · 하차'))+
-    (view.touch?'':row('P / M / F','일시 정지 / 음소거 / 전체 화면'));
-  $('resume').textContent=end?'다시 출격  ↵':'계속하기  ·  P';
-  $('mix').hidden=end;
+  const tip=view.touch?(view.mode===8?row('Tap or drag','Select troops')+row('Tap ground or enemy','Move or attack'):
+    row('Left stick','Move')+row('Hold FIRE','Fire with auto-aim')+row('GRENADE / JUMP','Tap once')+row('BOARD / EXIT','Tap near a friendly tank')+(pov(view.mode)?row('Drag screen','Look around'):'')):side(view.mode)?row('A / D','Move left or right')+row('W / Space','Jump'):
+    view.mode===8?row('WASD / Screen edge','Pan camera')+row('Click or drag','Select troops · Shift to add')+row('Right click','Move or attack')+row('Q / X','Select all / Stop')+row('Click minimap','Center camera'):
+    row('WASD / Space','Move / Jump')+row(pov(view.mode)?'Click / Esc':'Mouse',pov(view.mode)?'Lock / Release mouse':'Aim at cursor');
+  $('info').innerHTML=end?row('SCORE',b.score.toLocaleString('en-US'))+row('POWs rescued',b.rescued+' / 4')+row('Bunkers destroyed',(4-b.fortsRemaining)+' / 4'):
+    '<p>Destroy all four bunkers. Rescue POWs for a heavy machine gun (H). Green medkits restore full health. Grenade pickups (G) refill all five grenades.</p>'+
+    row(view.touch?'Mode / Style':'1 – 8 / Tab','Switch view / Graphics style')+tip+
+    (view.mode===8||view.touch?'':row('Left click / J','Fire / Auto-aim · Unlimited ammo')+row('Right click / K / G','Throw a grenade')+row('E','Board or exit a friendly tank'))+
+    (view.touch?'':row('P / M / F','Pause / Mute / Fullscreen'));
+  $('resume').textContent=view.title?'BACK':end?'RESTART  ↵':view.touch?'RESUME':'RESUME  ·  P';
+  $('home').hidden=view.title;
+  $('mix').hidden=end||(view.title&&help);
+  $('info').hidden=view.title&&!help;
+  if(view.title){
+    lastButton=help?$('manual'):$('settings');
+    $('title').textContent=help?'CONTROLS':'AUDIO';
+  }
+  $('box').scrollTop=0;
+  $('resume').focus({preventScroll:true});
   for(const slider of document.querySelectorAll('#mix input')){
     const refresh=()=>slider.nextElementSibling.textContent=slider.value+'%';
     slider.value=Math.round(audio.levels[slider.name]*100);
@@ -236,13 +304,17 @@ function setPaused(on,help=false){
     refresh();
   }
 }
-function resume(){
-  if(b.status!=='playing'){
+function resetBattle(){
     b=createBattle(core);view.mode=1;view.yaw=0;view.pitch=-.048;view.pixel=true;
     view.mark=null;view.selected.clear();style=styleTime=1;
     for(const [id,o] of actors)removeActor(id,o);
     rig.reset();fx.reset();overlay.clear();bar();
+}
+function resume(){
+  if(view.title){
+    setPaused(false);lastButton?.focus();return;
   }
+  if(b.status!=='playing')resetBattle();
   audio.unlock();setPaused(false);lastTime=performance.now();
 }
 $('resume').onclick=resume;
@@ -254,10 +326,15 @@ function toggleMute(){
   $('sound').setAttribute('aria-pressed',!view.muted);
 }
 $('sound').onclick=toggleMute;
-function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}
+if(!document.fullscreenEnabled)$('fs').hidden=true;
+function full(){
+  if(!document.fullscreenEnabled)return;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  else document.documentElement.requestFullscreen().catch(()=>{});
+}
 $('fs').onclick=full;
-window.addEventListener('blur',()=>{clearInputs();if(!view.paused&&b.started)setPaused(true);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!view.paused)setPaused(true);});
+window.addEventListener('blur',()=>{clearInputs();if(!view.title&&!view.paused&&b.started)setPaused(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!view.title&&!view.paused)setPaused(true);});
 document.addEventListener('pointerlockchange',()=>{
   document.body.classList.toggle('locked',!!document.pointerLockElement);
   if(!document.pointerLockElement)mouse=false;
@@ -265,8 +342,30 @@ document.addEventListener('pointerlockchange',()=>{
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.code;
-  if(view.paused&&e.target.tagName==='INPUT'&&(k==='Tab'||k.startsWith('Arrow')))return;
-  if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1'].includes(k)&&!(view.paused&&k==='Tab'))e.preventDefault();
+  if(view.title&&!view.paused){
+    if(e.repeat){e.preventDefault();return;}
+    if(k==='F1'||k==='Slash'){e.preventDefault();setPaused(true,true);}
+    if(k==='KeyF')full();
+    if(k==='KeyM')toggleMute();
+    if(k.startsWith('Arrow')){
+      e.preventDefault();
+      const items=[...document.querySelectorAll('#menu button')];
+      const d=k==='ArrowUp'||k==='ArrowLeft'?-1:1;
+      items[(items.indexOf(e.target)+d+items.length)%items.length].focus();
+    }
+    if((k==='Enter'||k==='Space')&&e.target.tagName!=='BUTTON'){e.preventDefault();deploy();}
+    return;
+  }
+  if((k==='Enter'||k==='Space')&&e.repeat){e.preventDefault();return;}
+  if(view.paused&&k==='Tab'){
+    e.preventDefault();
+    const items=[...$('box').querySelectorAll('input,button')].filter(el=>el.getClientRects().length);
+    items[(items.indexOf(e.target)+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+    return;
+  }
+  if(view.paused&&e.target.tagName==='BUTTON'&&(k==='Enter'||k==='Space'))return;
+  if(view.paused&&e.target.tagName==='INPUT'&&k.startsWith('Arrow'))return;
+  if(['Tab','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F1'].includes(k))e.preventDefault();
   if(e.repeat)return;
   if(view.paused){
     if(k==='Enter'||k==='Escape'||k==='KeyP'||k==='F1')resume();
@@ -400,7 +499,7 @@ function process(){
 function render(now){
   const dt=lastTime?Math.min(.0667,Math.max(.001,(now-lastTime)*.001)):1/60;
   lastTime=now;
-  if(!view.paused){
+  if(!view.title&&!view.paused){
     b.step(dt,controls(dt));pad.update(b.hero);
     const cam=rig.update(dt,b,view,fx.shake);
     styleTime=Math.min(1,styleTime+dt/.68);
@@ -423,11 +522,12 @@ if(/^#[1-8]$/.test(location.hash)){
   if(view.mode===8)selectAll();
   rig.switchTo(view.mode,b);bar();
 }
+if(view.title)openTitle();
 render(performance.now());
 $('boot').hidden=true;document.body.dataset.ready='true';
 // Local, read-only telemetry for reproducible offline Chrome play tests.
 window.missionReport=()=>({
-  ...display.stats,camera:{...rig.shot,position:camera.position.toArray(),style},time:b.time,mode:view.mode,pixel:view.pixel,paused:view.paused,status:b.status,
+  ...display.stats,title:view.title,camera:{...rig.shot,position:camera.position.toArray(),style},time:b.time,mode:view.mode,pixel:view.pixel,paused:view.paused,status:b.status,
   position:[b.hero.x,b.hero.y,b.hero.z],hp:b.hero.hp,ammo:'∞',bulletsFired:b.hero.bulletsFired,bombs:b.hero.bombs,score:b.score,
   mounted:b.hero.mounted,heavy:b.hero.heavy,selected:[...view.selected],resources:b.resources,
   throwAge:b.hero.throwing?.age??null,grenades:b.shots.filter(p=>p.hand).length,

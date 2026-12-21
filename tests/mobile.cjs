@@ -10,8 +10,13 @@ try{
  const s=()=>p.evaluate(()=>missionReport()), wait=async dt=>p.waitForFunction(t=>missionReport().time>t,(await s()).time+dt);
  const screen=name=>p.screenshot({path:'build/'+name+'.jpg'});
  const tap=action=>p.locator('[data-act='+action+']').tap();
- await wait(.3);await screen('mobile');
+ const mountLabel=()=>p.locator('[data-act=mount] span').innerText();
+ await screen('mobile-title');
+ await p.locator('#deploy').tap();
+ await wait(.45);await screen('mobile');
+ assert.equal(await mountLabel(),'BOARD');
  await tap('mount');await wait(.12);assert.ok((await s()).mounted);
+ assert.equal(await mountLabel(),'EXIT');
  await tap('mount');await wait(.12);assert.ok(!(await s()).mounted);
  await tap('jump');await wait(.12);assert.ok((await s()).position[1]>0);
  await tap('grenade');await wait(.12);assert.equal((await s()).bombs,4);
