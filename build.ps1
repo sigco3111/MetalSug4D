@@ -4,7 +4,7 @@ Set-Location $PSScriptRoot
 New-Item -Force -ItemType Directory -Path build | Out-Null
 function Assert-BuildExit { if ($LASTEXITCODE -ne 0) {throw "Build failed ($LASTEXITCODE)"} }
 if (!$JsOnly) {
-    $clang = if ($env:EMSDK) { Join-Path $env:EMSDK 'upstream\bin\clang++.exe' } else { '..\Life\build\emsdk\upstream\bin\clang++.exe' }
+    $clang = if ($env:EMSDK) { Join-Path $env:EMSDK 'upstream\bin\clang++.exe' } else { 'clang++.exe' }
     & $clang --target=wasm32 -O3 -std=c++17 -ffreestanding -fno-exceptions -nostdlib -c src/atmosphere.cpp -o build/atmosphere.o
     Assert-BuildExit
     foreach($module in 'camera_spring','ballistic','drag') {
