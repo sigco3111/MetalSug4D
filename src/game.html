@@ -36,11 +36,39 @@ body.locked #bar{opacity:.72}
 #mix label{display:grid;grid-template-columns:90px 1fr 48px;text-align:left;align-items:center;gap:8px;line-height:1.9}
 #mix input{accent-color:#efb646;margin:0;width:100%;cursor:pointer}
 #mix output{font:bold 13px monospace;color:#faf0d6;text-align:right}
+#pad{display:none}
+.touch:not(.rts) #pad{display:block;--key:clamp(51px,min(16vw,15vh),82px);--base:max(51px,calc(44px + env(safe-area-inset-bottom)));touch-action:none;-webkit-touch-callout:none}
+#stick,#actions{position:absolute;bottom:var(--base);touch-action:none}
+#stick,#actions button{border-radius:50%;border:1.5px solid #fff0bdc7;background:#161918a8;box-shadow:0 2px 5px #0009,inset 0 0 0 3px #1118;display:grid;place-items:center;color:#fff4cd}
+#stick{width:calc(2 * var(--key));aspect-ratio:1;left:max(5vw,env(safe-area-inset-left));background:radial-gradient(circle,#16171554,#1719169c)}
+#stick svg{position:absolute;width:94%;height:94%;fill:#fff4d5ad;stroke:none}
+#stick i{width:43%;aspect-ratio:1;border-radius:50%;border:2px solid #fff2c4;background:linear-gradient(#ffe29d,#d58823);box-shadow:0 3px 8px #100b06aa,inset 0 0 0 4px #56310755}
+#actions{right:max(4vw,env(safe-area-inset-right));display:grid;grid-template-columns:repeat(2,var(--key));gap:9px;align-items:center;justify-items:center}
+#actions button{width:var(--key);aspect-ratio:1;align-content:center;gap:2px;font:bold clamp(10px,2.8vh,13px) sans-serif;text-shadow:0 1px 2px #16110a;touch-action:none}
+#actions svg{width:46%;height:auto;stroke-width:2;stroke-linejoin:round}
+#actions [data-act=fire]{background:linear-gradient(#f5b239ea,#ba4e13ed);color:white;border-color:#ffe6a8;transform:scale(1.1)}
+#actions button.down{filter:brightness(1.5);box-shadow:0 0 12px #ffbc44,inset 0 0 6px black}
+#pad b{position:absolute;margin:0 0 68% 75%;background:#171714;border:1px solid #edc26d;padding:2px 5px;border-radius:12px;color:#ffe5af}
+#actions button{position:relative}
+.touch #bar{bottom:max(6px,env(safe-area-inset-bottom));--u:clamp(8px,2.55vw,11px)}
+.touch #bar button{height:32px;min-width:min(9.6vw,48px)}
+.touch #bar .label,.touch #style kbd{display:none}
+.touch #bar #style{min-width:min(13vw,62px)}
+.touch.rts #bar{bottom:auto;top:43px}
+.touch #controls button{width:30px}
 </style>
 <!--THREE-LICENSE-->
 </head>
 <body>
 <canvas id="game" aria-label="Metal Sug 4D 전장"></canvas><canvas id="overlay"></canvas>
+<div id="pad">
+<div id="stick" aria-label="이동 조이스틱"><svg viewBox="0 0 100 100"><path d="M43 11L50 4l7 7ZM43 89l7 7 7-7ZM11 43l-7 7 7 7ZM89 43l7 7-7 7Z"/></svg><i></i></div>
+<div id="actions">
+<button data-act="mount"><svg viewBox="0 0 24 24"><path d="M5 13h14a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8ZM5 13l2-7h7l3 7M15 8l7-4M6 17h1m4 0h1m4 0h1"/></svg><span>탑승</span></button>
+<button data-act="jump"><svg viewBox="0 0 24 24"><path d="M4 11l8-8 8 8M12 4v12M5 21h14"/></svg>점프</button>
+<button data-act="grenade"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="15" rx="7" ry="7"/><path d="M9 8V4h5l6 5v6M8 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 14h12M11 10v10"/></svg>수류탄<b>5</b></button>
+<button data-act="fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>사격</button>
+</div></div>
 <nav id="bar" aria-label="실시간 모드 전환"></nav>
 <div id="controls">
 <button id="sound" title="소리 켜기 / 끄기 (M)" aria-label="소리 켜기 / 끄기"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path id="wave" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>

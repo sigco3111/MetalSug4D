@@ -52,7 +52,7 @@ export function hud(canvas,rig,v,photo){
    if(w>1060){letters(g,'MISSION 1',w/2,27,4.07,1,'center');letters(g,'CITY OUTPOST',w/2,67,1.79,0,'center');}
    else if(innerWidth>560)letters(g,'MISSION 1',w*.55,29,2.8,1,'center');
    const x=33,y=73;
-   if(v.mode!==3){
+   if(v.mode!==3||v.touch){
      portrait(x,y,60,u);
      meter(x+66,y,126,20,u.hp/u.maxHp,'#ffa022');
      letters(g,u===a?'LIFE':'SV-001',x+68,y+33,2.19,2);
@@ -69,10 +69,10 @@ export function hud(canvas,rig,v,photo){
      letters(g,u===a?(a.heavy?'H ∞':'R ∞'):'SV',x0+115,y0+63,2.5,1);
      letters(g,pad(a.bombs),x0+249,y0+63,2.5,1);
    }
-   credit(b);
+   if(!v.touch)credit(b);
  }
  function modern(b,u){
-   const first=pov(v.mode),a=b.hero;
+   const first=pov(v.mode)&&!v.touch,a=b.hero;
    text('1P SCORE  '+pad(b.score,7),34,24,33,'#fffefa','left',5);
    if(first)text('MISSION 01: CITY OUTPOST',35,65,22,white,'left',4);
    else if(w>1050)text('MISSION 01: CITY OUTPOST',w/2,25,30,'#fffefa','center',5);
@@ -82,7 +82,7 @@ export function hud(canvas,rig,v,photo){
    meter(x+178,y,136,22,u.hp/u.maxHp,'#e74b2a');
    text(u===a?'AMMO: '+(a.heavy?'H':'R')+'  [ ∞ ]':'SV-001   '+u.hp+' HP',x+101,y+30,23);
    text('BOMBS: '+a.bombs+' / '+MAX_BOMBS,x+101,y+60,23);
-   text('CREDITS: '+pad(a.credits),34,h-54,26);
+   if(!v.touch)text('CREDITS: '+pad(a.credits),34,h-54,26);
  }
  function project(u,offset=0){
    const p=rig.project(u,offset);return {x:p.x/s,y:p.y/s,visible:p.visible};
@@ -137,14 +137,14 @@ export function hud(canvas,rig,v,photo){
    if(v.mode===8)return;
    if(pov(v.mode)){
      target(w/2,h/2,21+u.fire*7,'#ffebad');
-     if(!document.pointerLockElement)text('클릭으로 시점 고정   ·   Esc 해제',w/2,h-115,16,white,'center');
+     if(!v.touch&&!document.pointerLockElement)text('클릭으로 시점 고정   ·   Esc 해제',w/2,h-115,16,white,'center');
    }else if(!b.started&&side(v.mode)){
      const p=project(u,u.height+.43);
      letters(g,'1P',p.x,p.y-25,2.46,1,'center');
      for(let i=0;i<6;i++)rect(p.x-9+i*1.5,p.y+3+i*1.8,18-i*3,2,gold);
    }
    if(side(v.mode)){
-     const x=w-61+Math.sin(b.time*6)*3,gy=h*.552;
+     const x=w-61+Math.sin(b.time*6)*3,gy=h*(v.touch?.38:.552);
      if(b.frontline-a.x>10){
        letters(g,'GO!',x,gy,2.95,2,'center');
        for(let j=0;j<2;j++){
@@ -155,6 +155,7 @@ export function hud(canvas,rig,v,photo){
    }
    if(w>1090){
      text('BUNKERS   '+(4-b.fortsRemaining)+' / 4',w-32,Math.max(86,(innerHeight*.027+38)/s),20,gold,'right',4);
+     if(v.touch)return;
      if(!b.started)text(side(v.mode)?'A D 이동   W 점프   LMB 사격   RMB 수류탄   E 탑승':'WASD 이동    LMB 사격    RMB 수류탄',w-32,h-46,14.5,white,'right',4);
      else text('POW  '+pad(b.rescued)+'    /    04',w-32,h-53,21,white,'right');
    }
@@ -438,7 +439,7 @@ export function hud(canvas,rig,v,photo){
    for(const [i,id,name,key] of [[0,'select','전체 선택','Q'],[1,'stop','정지','X'],[2,'center','부대 보기','']]){
      button(id,bx+i*85,sy,80,71,name,key);
    }
-   label('우클릭으로 이동 또는 공격',bx+123,sy+80,14,'#d8d5ba','center');
+   label(v.touch?'탭하여 이동 또는 공격':'우클릭으로 이동 또는 공격',bx+123,sy+80,14,'#d8d5ba','center');
    const rx=w-355;
    label('RESOURCES',rx+4,h-131,19,gold);label(b.resources.toLocaleString(),rx+97,h-132,21);
    line(g,[[rx+165,h-131],[rx+165,h-108]],'#8c8f7b',1);

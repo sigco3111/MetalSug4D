@@ -8,6 +8,10 @@
 
 강을 건너는 보급로가 끊겼습니다. 전차와 함께 폐허가 된 시가지를 돌파하고, 포로 네 명을 구출하며 강변의 벙커 네 곳을 파괴하세요. 전차에서 내려 직접 싸우거나 부대 전체를 지휘할 수 있습니다.
 
+## 모바일 조작
+
+가로 화면을 권장합니다. 왼쪽 스틱으로 이동하면서 오른쪽 사격 버튼을 누르고 있으면 가까운 적을 향해 연사합니다. 수류탄과 점프는 한 번씩 탭하세요. 아군 전차 근처에서 탑승 버튼을 누르면 하차 버튼으로 바뀝니다. 1인칭과 3인칭에서는 빈 화면을 드래그해 시점을 돌립니다. 8번 전략 모드는 아군을 탭하거나 드래그해 선택하고 지면이나 적을 탭해 명령합니다.
+
 ## 개발과 조작
 
 하나의 전투를 여덟 시점으로 플레이합니다. 시점을 바꿔도 날아가던 수류탄, 전차의 위치와 체력이 그대로 이어집니다. 픽셀 모드의 보병은 동작별 스프라이트를 사용합니다. 3D 모드에는 Blender에서 제작한 부품과 Bob 수류탄 모델을 적용했습니다. Three.js가 화면을 그리고 C++와 Rust로 만든 WebAssembly 모듈이 연기와 탄도, 카메라 움직임을 계산합니다. 배경음악과 효과음은 Web Audio로 합성합니다.
@@ -17,6 +21,10 @@
 ## Riverside Outpost
 
 The supply route across the river has fallen silent. Push through the ruined city with your tank, free four prisoners and destroy the four bunkers guarding the river. Fight on foot, take the wheel or command the whole squad.
+
+## Mobile controls
+
+Play in landscape. Move with the left stick and hold fire on the right to shoot nearby enemies automatically. Tap to jump, throw a grenade or enter and leave a friendly tank. Drag the scene to look around in first or third person. In tactical mode, tap or drag to select troops, then tap a destination or target.
 
 ## Development and controls
 
@@ -43,6 +51,7 @@ Open docs/index.html directly in Chrome. To rebuild with the bundled WebAssembly
     ./build.ps1 -JsOnly
     node tests/battle.mjs
     node tests/medkit.cjs
+    node tests/mobile.cjs
     Copy-Item MetalSug4D.html docs/index.html
 
 For a native rebuild, install Emscripten, Rust with the wasm32-unknown-emscripten target and rust-lld, then run ./build.ps1 without -JsOnly. The offline HTML includes the [Three.js r180 MIT notice](https://github.com/mrdoob/three/blob/r180/LICENSE).
