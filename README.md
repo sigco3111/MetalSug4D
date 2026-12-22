@@ -1,66 +1,48 @@
-# Metal Sug 4D
+# 메탈 슈그 4D: 강변 전초기지
 
-**[브라우저에서 바로 플레이 · Play in Chrome](https://t9t9.github.io/MetalSug4D/)**
+[t9t9/MetalSug4D](https://github.com/t9t9/MetalSug4D)의 비공식 한국어판입니다. 하나의 전장을 여덟 가지 시점에서 플레이하는 브라우저 액션 게임입니다. 전초기지의 벙커 네 곳을 파괴하고 포로를 구출하세요.
 
-<img src="media/preview.gif" width="800" height="450" alt="Eight views of the outpost assault in 20 seconds">
+![한국어판 타이틀 화면](ko-title.jpg)
 
-**English edition** · Choose **START GAME** to deploy. Open **CONTROLS** for the current view or **AUDIO** to adjust the music, effects and vehicles. Press **P**, then **Return to title**, to pause a mission. **CONTINUE** resumes it in the same tab. Reloading starts a new run. The game saves your high score and volume settings in your browser.
+## 플레이 방법
 
-[View the new title screen](media/title.jpg)
+`docs/index.html`을 Chrome에서 열고 **게임 시작**을 누르세요. **조작법**을 열면 현재 모드에 맞는 키를 볼 수 있습니다. 조작의 기본은 `WASD` 이동, `Space` 점프, 좌클릭 사격, 우클릭 수류탄, `E` 전차 탑승·하차입니다. `1`~`8`로 시점을 바꾸고 `Tab`으로 픽셀과 3D 화풍을 전환합니다.
 
-## 영문판 업데이트
+| 모드 | 화면과 조작 |
+| --- | --- |
+| 1 | 아케이드 횡스크롤. `A`/`D` 이동, `W` 또는 `Space` 점프 |
+| 2 | 위에서 내려다보는 탑뷰 슈팅 |
+| 3·4 | 레트로 1인칭과 3D 1인칭. 화면을 클릭하면 마우스가 고정되고 `Esc`로 풀립니다. |
+| 5·6·7 | 어깨너머, 높은 각도, 2.5D 횡스크롤 |
+| 8 | 실시간 전략. 드래그로 부대를 선택하고 우클릭으로 이동·공격을 지시합니다. `Q` 전체 선택, `X` 정지. |
 
-타이틀 일러스트에서 주인공이 두 손으로 총을 잡는 자세를 다듬고, 세로 화면에서도 양손이 보이도록 구도를 조정했습니다. 게임 메뉴, 전투 표시, 터치 버튼과 결과 화면을 영어로 통일했습니다. **START GAME**으로 시작하고 **CONTROLS**에서 조작법을 확인하세요. 전투 중 **P**를 누르고 **Return to title**을 선택하면 같은 탭에서 **CONTINUE**로 이어 할 수 있습니다. 새로고침하면 작전이 초기화되고 최고 점수와 음량 설정은 브라우저에 남습니다.
+모바일에서는 가로 화면을 권장합니다. 왼쪽 스틱으로 움직이고 오른쪽 사격 버튼을 누르고 있으면 자동 조준합니다. 1·3인칭에서는 빈 화면을 드래그해 돌아보고, 전략 모드에서는 부대를 탭하거나 드래그한 뒤 목적지 또는 적을 탭하세요.
 
-## 강변 전초기지
+## 구현된 시스템
 
-강을 건너는 보급로가 끊겼습니다. 전차와 함께 폐허가 된 시가지를 돌파하고, 포로 네 명을 구출하며 강변의 벙커 네 곳을 파괴하세요. 전차에서 내려 직접 싸우거나 부대 전체를 지휘할 수 있습니다.
+- **동일 전장과 여덟 카메라.** `src/battle.js`가 유닛, 발사체, 체력, 목표를 보관합니다. `src/director.js`가 카메라 방식을 바꾸므로, 투척 직후 다른 시점으로 전환해도 진행 중인 전투는 이어집니다.
+- **보급과 전진.** 수류탄 보급품은 수류탄을 5개로 채웁니다. 초록 십자 표식은 체력을 전부 회복합니다. 포로를 구출하면 중기관총 표식 `H`가 등장합니다. 벙커를 없앨 때마다 다음 벙커 방향으로 전선이 이동합니다.
+- **개인 전투와 지휘.** 아군 전차에 탑승해 직접 조종하거나, 전략 모드에서 부대를 모아 이동과 집중 사격을 지시할 수 있습니다. 전략 패널의 보병은 자원 100, 전차는 자원 300과 병력 자리 3을 사용합니다.
+- **이어 하기.** 일시 정지한 뒤 타이틀로 나가면 같은 탭에서 이어 할 수 있습니다. 새로고침하면 전투가 초기화되며 브라우저에는 최고 점수와 음량이 남습니다.
 
-## 모바일 조작
+## 기술과 빌드
 
-가로 화면을 권장합니다. 왼쪽 스틱으로 이동하면서 오른쪽 사격 버튼을 누르고 있으면 가까운 적을 향해 연사합니다. 수류탄과 점프는 한 번씩 탭하세요. 아군 전차 근처에서 탑승 버튼을 누르면 하차 버튼으로 바뀝니다. 1인칭과 3인칭에서는 빈 화면을 드래그해 시점을 돌립니다. 8번 전략 모드는 아군을 탭하거나 드래그해 선택하고 지면이나 적을 탭해 명령합니다.
+- Three.js r180이 장면을 렌더링하고, `src/hud.js`가 2D 캔버스에 점수·목표·미니맵을 표시합니다. 픽셀 숫자와 아이콘은 유지했고, 한글은 내장 Noto Sans KR로 그립니다.
+- `src/display.js`, `src/effects.js`가 화면과 효과를 담당합니다. Blender로 제작한 조립 모델, Bob 수류탄 모델 및 Web Audio의 합성 음악·효과음은 원본을 유지했습니다.
+- C++ 및 Rust WebAssembly 모듈은 연기·탄도·카메라 계산에 사용됩니다. `pack.cjs`는 esbuild 결과와 제공된 `build/core.wasm`, 압축 모델, 한글 폰트 및 타이틀 이미지를 HTML 한 파일로 묶습니다.
 
-## 개발과 조작
+```sh
+npm install
+node pack.cjs
+node tests/battle.mjs
+```
 
-하나의 전투를 여덟 시점으로 플레이합니다. 시점을 바꿔도 날아가던 수류탄, 전차의 위치와 체력이 그대로 이어집니다. 픽셀 모드의 보병은 동작별 스프라이트를 사용합니다. 3D 모드에는 Blender에서 제작한 부품과 Bob 수류탄 모델을 적용했습니다. Three.js가 화면을 그리고 C++와 Rust로 만든 WebAssembly 모듈이 연기와 탄도, 카메라 움직임을 계산합니다. 배경음악과 효과음은 Web Audio로 합성합니다.
+패키징 결과는 `MetalSug4D.html`이며 Pages용 파일의 위치는 `docs/index.html`입니다. 네이티브 코어를 다시 만들 때는 원작 README의 Emscripten/Rust 및 PowerShell 절차를 참고하세요.
 
-숫자 1–8로 모드를 바꾸고 Tab으로 화풍을 전환합니다. WASD로 이동하고 Space로 점프합니다. 좌클릭은 무제한 사격, 우클릭은 수류탄 투척입니다. G 보급품은 수류탄을 5개로 채우고 초록 십자가 구급상자는 체력을 완전히 회복합니다. 포로가 남긴 H 상자로 중기관총을 얻으세요. E로 전차에 타고 내립니다. 8번 전략 모드에서는 드래그로 선택하고 우클릭으로 이동하거나 공격합니다. F1은 도움말입니다.
+## 한국어판과 크레딧
 
-## Riverside Outpost
+메뉴, 도움말, 음량, 터치 버튼, 결과, 점수판과 전략 HUD를 번역했습니다. 원작 벡터 로고, 장비 이름과 표식은 그대로입니다. 게임 규칙과 원작 에셋은 바꾸지 않았습니다.
 
-The supply route across the river has fallen silent. Push through the ruined city with your tank, free four prisoners and destroy the four bunkers guarding the river. Fight on foot, take the wheel or command the whole squad.
-
-## Mobile controls
-
-Play in landscape. Move with the left stick and hold fire on the right to shoot nearby enemies automatically. Tap to jump, throw a grenade or enter and leave a friendly tank. Drag the scene to look around in first or third person. In tactical mode, tap or drag to select troops, then tap a destination or target.
-
-## Development and controls
-
-The new title illustration shows the soldier supporting his weapon with both hands, including on portrait screens. The menus, HUD, touch controls and mission results are now in English. Eight cameras share one live battle. Switch views mid-throw and the grenade keeps its trajectory. Infantry sprites animate in pixel mode, while the 3D views use Blender assemblies and a grenade built in Bob. Three.js renders the battlefield. C++ and Rust modules compiled to WebAssembly handle smoke, ballistics and camera motion. Web Audio synthesizes the score and effects.
-
-Press 1–8 to switch modes or Tab to change the rendering style. Move with WASD, jump with Space and board or leave a tank with E. Hold left click for unlimited fire. Right click throws a grenade. G packs refill your supply to five, green crosses restore full health and rescued prisoners drop H machine guns. In mode 8, drag to select troops and right click to move or attack. Press F1 for help.
-
-## Gameplay · 1920 × 1080
-
-| First contact | Under fire |
-|---|---|
-| ![Arcade](media/01.jpg) | ![Assault](media/02.jpg) |
-| ![Pixel overhead](media/03.jpg) | ![Pixel first person](media/04.jpg) |
-| ![First person](media/05.jpg) | ![Rifle](media/06.jpg) |
-| ![Over shoulder](media/07.jpg) | ![Third person](media/08.jpg) |
-| ![High angle](media/09.jpg) | ![Side view](media/10.jpg) |
-| ![Grenade](media/11.jpg) | ![Tactical](media/12.jpg) |
-
-## 빌드 · Build
-
-Open docs/index.html directly in Chrome. To rebuild with the bundled WebAssembly core, use Node.js and PowerShell.
-
-    npm install
-    ./build.ps1 -JsOnly
-    node tests/battle.mjs
-    node tests/title.cjs
-    node tests/medkit.cjs
-    node tests/mobile.cjs
-    Copy-Item MetalSug4D.html docs/index.html
-
-For a native rebuild, install Emscripten, Rust with the wasm32-unknown-emscripten target and rust-lld, then run ./build.ps1 without -JsOnly. The offline HTML includes the [Three.js r180 MIT notice](https://github.com/mrdoob/three/blob/r180/LICENSE).
+- 원작: [t9t9/MetalSug4D](https://github.com/t9t9/MetalSug4D) · [원본 README](README.original.md)
+- 원본 저장소 전체에 적용되는 공개 라이선스는 확인되지 않았습니다. 이 포크는 공식 버전이 아니며 별도의 재사용 권리를 부여하지 않습니다.
+- Three.js는 MIT, 추가한 [Noto Sans KR 글꼴](OFL-NotoSansKR.txt)은 SIL OFL 1.1입니다.
