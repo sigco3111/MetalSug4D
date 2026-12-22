@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Metal Sug 4D | Mission 01 · City Outpost</title>
+<title>Metal Sug 4D | 작전 01 · 강변 전초기지</title>
 <style>
-*{box-sizing:border-box}body,html{margin:0;width:100%;height:100%;overflow:hidden;background:#161513;font-family:Arial,sans-serif;color:#fff;user-select:none}
+*{box-sizing:border-box}body,html{margin:0;width:100%;height:100%;overflow:hidden;background:#161513;font-family:"Korean UI",Arial,sans-serif;color:#fff;user-select:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#overlay{pointer-events:none}
 button{border:0;font:inherit;cursor:pointer;color:inherit;background:transparent;padding:0;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #fff3b8}
 [hidden]{display:none!important}
@@ -13,7 +13,7 @@ button{border:0;font:inherit;cursor:pointer;color:inherit;background:transparent
 #controls button{width:clamp(30px,2.65vw,46px);aspect-ratio:1;color:#fff6dc;background:linear-gradient(#3a3a37db,#121414da);border:1px solid #a49d86;box-shadow:0 0 0 1px #121414,0 2px 2px #0009,inset 0 0 0 2px #222423;display:grid;place-items:center;border-radius:3px}
 #controls button:hover,#bar button:hover{color:#ffcd5e;background:#505146}
 svg{display:block;width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;stroke-linejoin:round}
-#bar{--u:clamp(8px,min(1.08vw,1.9vh),20px);position:absolute;bottom:2.8vh;left:50%;transform:translateX(-50%);font:900 var(--u)/1 'Arial',sans-serif;display:flex;gap:.18em;padding:.29em;background:linear-gradient(#64635b 0,#3a3d38 9%,#171a19 92%,#292922 100%);border:1px solid #a19980;box-shadow:0 0 0 2px #13130f,0 .29em .45em #100901ad,inset 0 0 0 2px #171814;border-radius:.34em}
+#bar{--u:clamp(8px,min(1.08vw,1.9vh),20px);position:absolute;bottom:2.8vh;left:50%;transform:translateX(-50%);font:900 var(--u)/1 'Korean UI',Arial,sans-serif;display:flex;gap:.18em;padding:.29em;background:linear-gradient(#64635b 0,#3a3d38 9%,#171a19 92%,#292922 100%);border:1px solid #a19980;box-shadow:0 0 0 2px #13130f,0 .29em .45em #100901ad,inset 0 0 0 2px #171814;border-radius:.34em}
 #bar button{color:#dfddca;background:linear-gradient(#3a3c38,#242623);border:1px solid #11120f;box-shadow:inset 0 1px #686861,inset 0 -1px #181813;text-shadow:1px 2px #121214;display:flex;align-items:center;justify-content:center;gap:.46em;height:2.68em;min-width:4.56em;padding:0 .43em;border-radius:.14em}
 #bar .number{font-size:1.24em;font-weight:900;color:#fff}
 #bar .label{display:block;text-align:left;font-size:.75em;font-weight:1000;line-height:1.09;letter-spacing:.02em}
@@ -26,16 +26,16 @@ svg{display:block;width:60%;height:60%;fill:none;stroke:currentColor;stroke-widt
 body.rts #bar{bottom:auto;top:2.7vh;--u:clamp(8px,min(1vw,1.7vh),17px)}
 body.locked #bar{opacity:.72}
 #modal,#boot{position:absolute;inset:0;display:grid;place-items:center;background:#080b0cb3;z-index:5}
-#boot{background:#161613;font:bold 16px monospace;color:#ffca66;letter-spacing:.08em}
+#boot{background:#161613;font:bold 16px "Korean UI",monospace;color:#ffca66;letter-spacing:.08em}
 #box{position:relative;width:min(530px,92vw);max-height:94vh;overflow:auto;background:linear-gradient(#303331,#191c1b);border:2px solid #b6b29f;box-shadow:0 0 0 5px #101311,0 15px 85px #000c,inset 0 0 0 5px #181a18;color:#f6f2e4;text-align:center;padding:clamp(16px,4vh,34px) clamp(18px,3vw,38px)}
-#box small{color:#f5be54;font:bold 13px monospace;letter-spacing:.16em}h1{font:900 clamp(25px,5vh,40px)/1 Impact,'Arial Black',sans-serif;letter-spacing:.03em;margin:10px auto 20px;text-shadow:0 3px #111}
+#box small{color:#f5be54;font:bold 13px "Korean UI",monospace;letter-spacing:.16em}h1{font:900 clamp(25px,5vh,40px)/1 'Korean UI',Impact,sans-serif;letter-spacing:.03em;margin:10px auto 20px;text-shadow:0 3px #111}
 #info{font-size:14px;text-align:left;line-height:1.6;color:#dedac8}#info p{margin:0 0 18px;color:#fff}#info div{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #ffffff1e;gap:10px}#info b{color:#ffce71;white-space:nowrap}#info div span{text-align:right}
 #resume{margin-top:18px;padding:12px 27px;background:linear-gradient(#ffda70,#f09c28);color:#20180c;font-weight:900;border:1px solid #ffdf9a;box-shadow:0 3px 0 #965122}
 @media(max-width:760px){#bar{--u:clamp(7px,1.7vw,11px)}#bar button{min-width:3.3em}#bar .label{display:none}body.rts #bar{top:9vh}#controls{gap:3px}#controls button{width:26px}}
 #mix{padding-top:9px;margin-top:9px;border-top:1px solid #ffffff30;color:#ffce71;font-size:13px}
 #mix label{display:grid;grid-template-columns:90px 1fr 48px;text-align:left;align-items:center;gap:8px;line-height:1.9}
 #mix input{accent-color:#efb646;margin:0;width:100%;cursor:pointer}
-#mix output{font:bold 13px monospace;color:#faf0d6;text-align:right}
+#mix output{font:bold 13px "Korean UI",monospace;color:#faf0d6;text-align:right}
 #pad{display:none}
 .touch:not(.rts) #pad{display:block;--key:clamp(51px,min(16vw,15vh),82px);--base:max(51px,calc(44px + env(safe-area-inset-bottom)));touch-action:none;-webkit-touch-callout:none}
 #stick,#actions{position:absolute;bottom:var(--base);touch-action:none}
@@ -44,7 +44,7 @@ body.locked #bar{opacity:.72}
 #stick svg{position:absolute;width:94%;height:94%;fill:#fff4d5ad;stroke:none}
 #stick i{width:43%;aspect-ratio:1;border-radius:50%;border:2px solid #fff2c4;background:linear-gradient(#ffe29d,#d58823);box-shadow:0 3px 8px #100b06aa,inset 0 0 0 4px #56310755}
 #actions{right:max(4vw,env(safe-area-inset-right));display:grid;grid-template-columns:repeat(2,var(--key));gap:9px;align-items:center;justify-items:center}
-#actions button{width:var(--key);aspect-ratio:1;align-content:center;gap:2px;font:bold clamp(9px,calc(var(--key) * .16),13px) 'Arial Narrow',Arial,sans-serif;text-shadow:0 1px 2px #16110a;touch-action:none}
+#actions button{width:var(--key);aspect-ratio:1;align-content:center;gap:2px;font:bold clamp(9px,calc(var(--key) * .16),13px) 'Korean UI',Arial,sans-serif;text-shadow:0 1px 2px #16110a;touch-action:none}
 #actions svg{width:46%;height:auto;stroke-width:2;stroke-linejoin:round}
 #actions [data-act=fire]{background:linear-gradient(#f5b239ea,#ba4e13ed);color:white;border-color:#ffe6a8;transform:scale(1.1)}
 #actions button.down{filter:brightness(1.5);box-shadow:0 0 12px #ffbc44,inset 0 0 6px black}
@@ -56,47 +56,48 @@ body.locked #bar{opacity:.72}
 .touch #bar #style{min-width:min(13vw,62px)}
 .touch.rts #bar{bottom:auto;top:43px}
 .touch #controls button{width:30px}
+/*KOREAN_FONT*/
 /*TITLE_STYLE*/
 </style>
 <!--THREE-LICENSE-->
 </head>
 <body class="onTitle">
-<canvas id="game" aria-label="Metal Sug 4D battlefield"></canvas><canvas id="overlay"></canvas>
+<canvas id="game" aria-label="메탈 슈그 4D 전장"></canvas><canvas id="overlay"></canvas>
 <div id="pad">
-<div id="stick" aria-label="Movement joystick"><svg viewBox="0 0 100 100"><path d="M43 11L50 4l7 7ZM43 89l7 7 7-7ZM11 43l-7 7 7 7ZM89 43l7 7-7 7Z"/></svg><i></i></div>
+<div id="stick" aria-label="이동 조이스틱"><svg viewBox="0 0 100 100"><path d="M43 11L50 4l7 7ZM43 89l7 7 7-7ZM11 43l-7 7 7 7ZM89 43l7 7-7 7Z"/></svg><i></i></div>
 <div id="actions">
-<button data-act="mount"><svg viewBox="0 0 24 24"><path d="M5 13h14a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8ZM5 13l2-7h7l3 7M15 8l7-4M6 17h1m4 0h1m4 0h1"/></svg><span>BOARD</span></button>
-<button data-act="jump"><svg viewBox="0 0 24 24"><path d="M4 11l8-8 8 8M12 4v12M5 21h14"/></svg>JUMP</button>
-<button data-act="grenade"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="15" rx="7" ry="7"/><path d="M9 8V4h5l6 5v6M8 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 14h12M11 10v10"/></svg>GRENADE<b>5</b></button>
-<button data-act="fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>FIRE</button>
+<button data-act="mount"><svg viewBox="0 0 24 24"><path d="M5 13h14a4 4 0 0 1 0 8H5a4 4 0 0 1 0-8ZM5 13l2-7h7l3 7M15 8l7-4M6 17h1m4 0h1m4 0h1"/></svg><span>탑승</span></button>
+<button data-act="jump"><svg viewBox="0 0 24 24"><path d="M4 11l8-8 8 8M12 4v12M5 21h14"/></svg>점프</button>
+<button data-act="grenade"><svg viewBox="0 0 24 24"><ellipse cx="11" cy="15" rx="7" ry="7"/><path d="M9 8V4h5l6 5v6M8 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 14h12M11 10v10"/></svg>수류탄<b>5</b></button>
+<button data-act="fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>사격</button>
 </div></div>
-<nav id="bar" aria-label="View modes"></nav>
-<main id="front" aria-label="Title screen">
+<nav id="bar" aria-label="시점 모드"></nav>
+<main id="front" aria-label="타이틀 화면">
   <div id="embers" aria-hidden="true"></div>
-  <nav aria-label="Main menu">
+  <nav aria-label="주 메뉴">
     <h1 aria-label="Metal Sug 4D"><canvas id="badge" width="1920" height="1173" aria-hidden="true"></canvas></h1>
-    <div id="mission"><strong>CITY OUTPOST</strong></div>
+    <div id="mission"><strong>강변 전초기지</strong></div>
     <div id="menu">
-      <button id="deploy" disabled><i></i><span>LOADING</span><i></i></button>
-      <button id="manual"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10q3 0 4 5l1 6q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-6q1-5 4-5Z"/><path d="M6 11h4M8 9v4m7-1h.1m2.9-2h.1"/></svg><span>CONTROLS</span></button>
-      <button id="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.6 2.6 2 .9L19 4.4l2.6 3.8-2.1 2.1v3.4l2.1 2.1-2.6 3.8-2.4-1.1-2 .9L14 22h-4l-.6-2.6-2-.9L5 19.6l-2.6-3.8 2.1-2.1v-3.4L2.4 8.2 5 4.4l2.4 1.1 2-.9Z"/></svg><span>AUDIO</span></button>
+      <button id="deploy" disabled><i></i><span>불러오는 중</span><i></i></button>
+      <button id="manual"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10q3 0 4 5l1 6q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-6q1-5 4-5Z"/><path d="M6 11h4M8 9v4m7-1h.1m2.9-2h.1"/></svg><span>조작법</span></button>
+      <button id="settings"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.6 2.6 2 .9L19 4.4l2.6 3.8-2.1 2.1v3.4l2.1 2.1-2.6 3.8-2.4-1.1-2 .9L14 22h-4l-.6-2.6-2-.9L5 19.6l-2.6-3.8 2.1-2.1v-3.4L2.4 8.2 5 4.4l2.4 1.1 2-.9Z"/></svg><span>소리 설정</span></button>
     </div>
   </nav>
-  <footer><b>HI-SCORE</b><span id="best">0000000</span></footer>
+  <footer><b>최고 점수</b><span id="best">0000000</span></footer>
 </main>
 <div id="controls">
-<button id="sound" title="Toggle sound (M)" aria-label="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path id="wave" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
-<button id="how" aria-label="CONTROLS" title="CONTROLS (F1)"><svg viewBox="0 0 24 24"><path d="M7 8c0-6 10-6 10 0 0 4-5 3-5 7M12 19v1" stroke-width="3"/></svg></button>
-<button id="pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
-<button id="fs" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+<button id="sound" title="소리 켜기/끄기 (M)" aria-label="소리 켜기/끄기"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path id="wave" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<button id="how" aria-label="조작법" title="조작법 (F1)"><svg viewBox="0 0 24 24"><path d="M7 8c0-6 10-6 10 0 0 4-5 3-5 7M12 19v1" stroke-width="3"/></svg></button>
+<button id="pause" aria-label="일시 정지" title="일시 정지 (P)"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+<button id="fs" aria-label="전체 화면" title="전체 화면 (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
 </div>
-<div id="modal" hidden><section id="box" role="dialog" aria-modal="true" aria-labelledby="title"><small>METAL SUG 4D &nbsp; / &nbsp; CITY OUTPOST</small><h1 id="title"></h1><div id="info"></div>
+<div id="modal" hidden><section id="box" role="dialog" aria-modal="true" aria-labelledby="title"><small>METAL SUG 4D &nbsp; / &nbsp; 강변 전초기지</small><h1 id="title"></h1><div id="info"></div>
 <div id="mix">
-<label>Music<input type="range" name="music" min="0" max="100"><output></output></label>
-<label>Effects<input type="range" name="effects" min="0" max="100"><output></output></label>
-<label>Vehicles<input type="range" name="vehicle" min="0" max="100"><output></output></label>
-</div><button id="resume">RESUME</button><button id="home">Return to title</button></section></div>
-<div id="boot">MISSION 01 &nbsp;·&nbsp; CITY OUTPOST</div>
-<script>window.addEventListener('error',e=>{const boot=document.getElementById('boot');boot.hidden=false;boot.classList.add("failed");boot.textContent='Game error — '+e.message;});</script>
+<label>배경음악<input type="range" name="music" min="0" max="100"><output></output></label>
+<label>효과음<input type="range" name="effects" min="0" max="100"><output></output></label>
+<label>차량음<input type="range" name="vehicle" min="0" max="100"><output></output></label>
+</div><button id="resume">계속하기</button><button id="home">타이틀로</button></section></div>
+<div id="boot">작전 01 &nbsp;·&nbsp; 강변 전초기지</div>
+<script>window.addEventListener('error',e=>{const boot=document.getElementById('boot');boot.hidden=false;boot.classList.add("failed");boot.textContent='게임 오류: '+e.message;});</script>
 <!--GAME-->
 </body></html>

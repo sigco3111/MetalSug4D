@@ -31,9 +31,9 @@ function prepareTitle(){
     sparks.append(el);
   }
 }
-Promise.all([unpackFoundry(),new GLTFLoader().parseAsync(prop.buffer,'')]).then(([,asset])=>start(asset.scene)).catch(error=>{
+Promise.all([unpackFoundry(),new GLTFLoader().parseAsync(prop.buffer,''),document.fonts.load('900 18px "Korean UI"','작전').catch(()=>[])]).then(([,asset])=>start(asset.scene)).catch(error=>{
   document.getElementById('boot').classList.add('failed');
-  document.getElementById('boot').textContent='Game error — '+error.message;
+  document.getElementById('boot').textContent='게임 오류: '+error.message;
   console.error(error);
 });
 function start(grenade){
@@ -138,17 +138,17 @@ function sync(dt){
   return inHand ? heldGrenade.position : null;
 }
 const modes=[
- ['SIDE','Arcade side-scroller'],['TOP','Top-down shooter'],['FPS','Retro first-person'],['FPS','3D first-person'],
- ['TPS','Over-the-shoulder'],['HIGH','High-angle shooter'],['SIDE','2.5D side-scroller'],['RTS','Real-time strategy']
+ ['횡스크롤','아케이드 횡스크롤'],['탑뷰','탑뷰 슈팅'],['1인칭','레트로 1인칭'],['1인칭','3D 1인칭'],
+ ['어깨너머','어깨너머 시점'],['하이앵글','높은 각도 슈팅'],['횡스크롤','2.5D 횡스크롤'],['전략','실시간 전략']
 ];
-$('bar').innerHTML=modes.map(([label,name],i)=>'<button data-mode="'+(i+1)+'" title="'+(i+1)+' · '+name+'" aria-label="'+name+'"><span class="number">'+(i+1)+'</span><span class="label"><small>'+(i<3?'2D':'3D')+'</small>'+label+'</span></button>').join('')+'<button id="style" title="Switch graphics style (Tab)"><kbd>TAB</kbd><span></span></button>';
+$('bar').innerHTML=modes.map(([label,name],i)=>'<button data-mode="'+(i+1)+'" title="'+(i+1)+' · '+name+'" aria-label="'+name+'"><span class="number">'+(i+1)+'</span><span class="label"><small>'+(i<3?'2D':'3D')+'</small>'+label+'</span></button>').join('')+'<button id="style" title="화풍 전환 (Tab)"><kbd>TAB</kbd><span></span></button>';
 function bar(){
   for(const el of document.querySelectorAll('[data-mode]')){
     const active=Number(el.dataset.mode)===view.mode;
     el.setAttribute('aria-pressed',active);
     el.querySelector('small').textContent=(active?view.pixel:Number(el.dataset.mode)<4)?'2D':'3D';
   }
-  $('style').lastElementChild.textContent=view.pixel?'PIXEL':'3D';
+  $('style').lastElementChild.textContent=view.pixel?'픽셀':'3D';
   document.body.classList.toggle('rts',view.mode===8);
   canvas.style.cursor=pov(view.mode)?'default':view.mode===8?'default':'crosshair';
 }
@@ -164,7 +164,7 @@ function touchControls(){
   const state={x:0,y:0,reset,held,update(hero){
     if(!view.touch)return;
     if(count.textContent!==String(hero.bombs))count.textContent=hero.bombs;
-    const label=hero.mounted?'EXIT':'BOARD';
+    const label=hero.mounted?'하차':'탑승';
     if(mount.textContent!==label)mount.textContent=label;
   }};
   function steer(e){
@@ -247,7 +247,7 @@ function openTitle(){
   document.body.classList.add('onTitle');
   $('front').hidden=false;$('front').classList.remove('out');
   $('deploy').disabled=false;
-  $('deploy').querySelector('span').textContent=b.started?'CONTINUE':'START GAME';
+  $('deploy').querySelector('span').textContent=b.started?'이어 하기':'게임 시작';
   $('best').textContent=String(best).padStart(7,'0');
   $('deploy').focus({preventScroll:true});
 }
@@ -276,24 +276,24 @@ function setPaused(on,help=false){
   if(!on)return;
   release();saveScore();
   const end=b.status!=='playing';
-  $('title').textContent=end?(b.status==='won'?'MISSION COMPLETE':'GAME OVER'):(help?'FIELD MANUAL':'PAUSED');
+  $('title').textContent=end?(b.status==='won'?'작전 성공':'작전 실패'):(help?'작전 안내':'일시 정지');
   const row=(a,c)=>'<div><b>'+a+'</b><span>'+c+'</span></div>';
-  const tip=view.touch?(view.mode===8?row('Tap or drag','Select troops')+row('Tap ground or enemy','Move or attack'):
-    row('Left stick','Move')+row('Hold FIRE','Fire with auto-aim')+row('GRENADE / JUMP','Tap once')+row('BOARD / EXIT','Tap near a friendly tank')+(pov(view.mode)?row('Drag screen','Look around'):'')):side(view.mode)?row('A / D','Move left or right')+row('W / Space','Jump'):
-    view.mode===8?row('WASD / Screen edge','Pan camera')+row('Click or drag','Select troops · Shift to add')+row('Right click','Move or attack')+row('Q / X','Select all / Stop')+row('Click minimap','Center camera'):
-    row('WASD / Space','Move / Jump')+row(pov(view.mode)?'Click / Esc':'Mouse',pov(view.mode)?'Lock / Release mouse':'Aim at cursor');
-  $('info').innerHTML=end?row('SCORE',b.score.toLocaleString('en-US'))+row('POWs rescued',b.rescued+' / 4')+row('Bunkers destroyed',(4-b.fortsRemaining)+' / 4'):
-    '<p>Destroy all four bunkers. Rescue POWs for a heavy machine gun (H). Green medkits restore full health. Grenade pickups (G) refill all five grenades.</p>'+
-    row(view.touch?'Mode / Style':'1 – 8 / Tab','Switch view / Graphics style')+tip+
-    (view.mode===8||view.touch?'':row('Left click / J','Fire / Auto-aim · Unlimited ammo')+row('Right click / K / G','Throw a grenade')+row('E','Board or exit a friendly tank'))+
-    (view.touch?'':row('P / M / F','Pause / Mute / Fullscreen'));
-  $('resume').textContent=view.title?'BACK':end?'RESTART  ↵':view.touch?'RESUME':'RESUME  ·  P';
+  const tip=view.touch?(view.mode===8?row('탭 또는 드래그','부대 선택')+row('지면 또는 적 탭','이동 또는 공격'):
+    row('왼쪽 스틱','이동')+row('사격 길게 누르기','자동 조준 사격')+row('수류탄 / 점프','한 번 탭')+row('탑승 / 하차','아군 전차 근처에서 탭')+(pov(view.mode)?row('화면 드래그','둘러보기'):'')):side(view.mode)?row('A / D','좌우 이동')+row('W / Space','점프'):
+    view.mode===8?row('WASD / 화면 가장자리','카메라 이동')+row('클릭 또는 드래그','부대 선택 · Shift로 추가')+row('우클릭','이동 또는 공격')+row('Q / X','전체 선택 / 정지')+row('미니맵 클릭','카메라 중심 이동'):
+    row('WASD / Space','이동 / 점프')+row(pov(view.mode)?'클릭 / Esc':'마우스',pov(view.mode)?'마우스 고정 / 해제':'커서 방향 조준');
+  $('info').innerHTML=end?row('점수',b.score.toLocaleString('ko-KR'))+row('구출한 포로',b.rescued+' / 4')+row('파괴한 벙커',(4-b.fortsRemaining)+' / 4'):
+    '<p>벙커 네 곳을 모두 파괴하세요. 포로를 구출하면 중기관총(H)을 얻습니다. 초록색 구급상자로 체력을 완전히 회복할 수 있습니다. 수류탄 상자(G)를 주우면 수류탄이 5개로 채워집니다.</p>'+
+    row(view.touch?'시점 / 화풍':'1 – 8 / Tab','시점 / 화풍 전환')+tip+
+    (view.mode===8||view.touch?'':row('좌클릭 / J','사격 / 자동 조준 · 탄약 무제한')+row('우클릭 / K / G','수류탄 투척')+row('E','아군 전차 탑승 또는 하차'))+
+    (view.touch?'':row('P / M / F','일시 정지 / 음소거 / 전체 화면'));
+  $('resume').textContent=view.title?'뒤로':end?'다시 시작  ↵':view.touch?'계속하기':'계속하기  ·  P';
   $('home').hidden=view.title;
   $('mix').hidden=end||(view.title&&help);
   $('info').hidden=view.title&&!help;
   if(view.title){
     lastButton=help?$('manual'):$('settings');
-    $('title').textContent=help?'CONTROLS':'AUDIO';
+    $('title').textContent=help?'조작법':'소리 설정';
   }
   $('box').scrollTop=0;
   $('resume').focus({preventScroll:true});
