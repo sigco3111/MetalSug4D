@@ -14,9 +14,9 @@ try{
  await screen('mobile-title');
  await p.locator('#deploy').tap();
  await wait(.45);await screen('mobile');
- assert.equal(await mountLabel(),'BOARD');
+ assert.equal(await mountLabel(),'탑승');
  await tap('mount');await wait(.12);assert.ok((await s()).mounted);
- assert.equal(await mountLabel(),'EXIT');
+ assert.equal(await mountLabel(),'하차');
  await tap('mount');await wait(.12);assert.ok(!(await s()).mounted);
  await tap('jump');await wait(.12);assert.ok((await s()).position[1]>0);
  await tap('grenade');await wait(.12);assert.equal((await s()).bombs,4);
